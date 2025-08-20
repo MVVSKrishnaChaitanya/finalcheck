@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Question Paper Generator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; background: #0b1020; color: #f6f7fb; }
+    header { padding: 24px; text-align: center; background: linear-gradient(90deg, #5b8cff, #8a6eff); box-shadow: 0 2px 18px rgba(0,0,0,.25); }
+    main { max-width: 980px; margin: 24px auto; padding: 16px; }
+    h1 { margin: 0; font-size: 28px; letter-spacing: .3px; }
+    .card { background: #121733; border: 1px solid #2a3158; border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+    label { display: block; font-size: 14px; opacity: .9; margin: 8px 0; }
+    textarea, input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #2a3158; background: #0d1330; color: #f6f7fb; }
+    textarea { min-height: 140px; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    button { cursor: pointer; padding: 12px 16px; border: 0; border-radius: 12px; background: #5b8cff; color: white; font-weight: 600; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    pre { white-space: pre-wrap; background: #0d1330; border: 1px solid #2a3158; border-radius: 12px; padding: 12px; }
+    .muted { opacity: .85; font-size: 12px; }
+    .badge { display: inline-block; font-size: 12px; padding: 4px 8px; background:#1b2247; border:1px solid #2a3158; border-radius:999px; margin-left:6px; }
+    footer { text-align:center; padding:28px; opacity:.7; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📄 Question Paper Generator <span class="badge">Python + Vercel</span></h1>
+  </header>
+  <main>
+    <div class="card">
+      <label for="syllabus">Syllabus / Topics (one per line)</label>
+      <textarea id="syllabus" placeholder="e.g.
+Unit I: Linear Regression
+Unit II: Classification
+Unit III: Neural Networks"></textarea>
+      <div class="row">
+        <div>
+          <label for="mcq"># MCQs</label>
+          <input id="mcq" type="number" min="0" value="5" />
+        </div>
+        <div>
+          <label for="short"># Short (2–4 marks)</label>
+          <input id="short" type="number" min="0" value="5" />
+        </div>
+        <div>
+          <label for="long"># Long (8–10 marks)</label>
+          <input id="long" type="number" min="0" value="3" />
+        </div>
+        <div>
+          <label for="difficulty">Difficulty Mix</label>
+          <select id="difficulty">
+            <option value="balanced" selected>Balanced</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="seed">Random Seed (optional)</label>
+          <input id="seed" type="number" placeholder="e.g. 42" />
+        </div>
+        <div>
+          <label for="title">Paper Title</label>
+          <input id="title" type="text" value="Midterm Examination" />
+        </div>
+        <div>
+          <label for="time">Time (hrs)</label>
+          <input id="time" type="text" value="3" />
+        </div>
+        <div>
+          <label for="maxmarks">Max Marks</label>
+          <input id="maxmarks" type="number" value="100" />
+        </div>
+      </div>
+      <div style="margin-top: 14px; display:flex; gap:8px; align-items:center;">
+        <button id="generate">Generate Paper</button>
+        <span class="muted">The content is generated locally by the API; review and edit before use.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Preview</h3>
+      <pre id="output">Fill the form and click "Generate Paper".</pre>
+    </div>
+  </main>
+  <footer>Made with ❤️ using Flask on Vercel</footer>
+
+  <script>
+    async function generate() {
+      const btn = document.getElementById('generate');
+      btn.disabled = true; btn.textContent = 'Generating...';
+      try {
+        const payload = {
+          syllabus: document.getElementById('syllabus').value,
+          counts: {
+            mcq: parseInt(document.getElementById('mcq').value || '0', 10),
+            short: parseInt(document.getElementById('short').value || '0', 10),
+            long: parseInt(document.getElementById('long').value || '0', 10),
+          },
+          meta: {
+            title: document.getElementById('title').value,
+            time_hours: document.getElementById('time').value,
+            max_marks: parseInt(document.getElementById('maxmarks').value || '0', 10),
+          },
+          difficulty: document.getElementById('difficulty').value,
+          seed: document.getElementById('seed').value ? parseInt(document.getElementById('seed').value, 10) : null
+        };
+        const res = await fetch('/api/index', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        document.getElementById('output').textContent = data.text;
+      } catch (e) {
+        document.getElementById('output').textContent = 'Error: ' + e;
+      } finally {
+        btn.disabled = false; btn.textContent = 'Generate Paper';
+      }
+    }
+    document.getElementById('generate').addEventListener('click', generate);
+  </script>
+</body>
+</html>
